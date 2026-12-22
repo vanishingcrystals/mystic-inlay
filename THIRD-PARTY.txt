@@ -1,0 +1,11 @@
+Third-party components
+----------------------
+These keep their own licences; the LICENSE file of Mystic Inlay does not apply to them.
+
+SDL 2.30.10            zlib licence, (c) Sam Lantinga and contributors. https://www.libsdl.org
+stb_image, stb_vorbis  public domain / MIT, Sean Barrett and contributors
+GCC and mingw-w64 runtime libraries: linked statically under the GCC Runtime Library Exception and the mingw-w64 runtime licences
+Rust standard library  MIT / Apache-2.0
+Fonts, SIL Open Font License 1.1: Metamorphous (Sorkin Type), IM Fell DW Pica (Google Fonts), Texturina (The Texturina Project Authors)
+The Shepard-Risset staircase in src/fortran/strings.f90 follows the method of the ForSynth example.
+No assets or code from Puzzle Inlay, Magic Inlay, Tempest 2000 or Tempest 3000 are used.

@@ -1,0 +1,13 @@
+* text=auto
+*.sh text eol=lf
+*.png binary
+*.jpg binary
+*.ogg binary
+*.wav binary
+*.ttf binary
+src/c/stb_*.c linguist-vendored
+src/c/stb_*.h linguist-vendored
+symbian/inc/panelsdata.h linguist-generated
+symbian/inc/scoredata.h linguist-generated
+symbian/inc/balancedata.h linguist-generated
+symbian/inc/atlasdata.h linguist-generated

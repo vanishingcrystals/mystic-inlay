@@ -1,0 +1,179 @@
+// INLAY.HRH
+//
+// Constants and enumerations shared by every part of MYSTIC INLAY.
+//
+
+#ifndef __INLAY_HRH__
+#define __INLAY_HRH__
+
+#include "e32std.h"
+#include <new>
+
+const TReal32 KPi = 3.14159265f;
+const TInt KScreenW = 1600;
+const TInt KScreenH = 900;
+
+// Desk geometry. Matches src/povray/console.pov.
+const TInt KBoardX = 28;
+const TInt KBoardY = 28;
+const TInt KBoardW = 1212;
+const TInt KBoardH = 636;
+const TInt KBeltX = 28;
+const TInt KBeltY = 708;
+const TInt KBeltW = 1212;
+const TInt KBeltH = 164;
+const TInt KSideX = 1276;
+const TInt KSideW = 296;
+const TInt KSlotW = 142;
+
+const TInt KWallCount = 4;
+const TInt KShapeCount = 9;
+const TInt KMaxPanelCells = 700;
+const TInt KStartWicks = 3;
+
+enum TFontId { EFontTitle, EFontLetter, EFontHud };
+enum TAlign { EAlignLeft, EAlignCentre, EAlignRight };
+enum TTool { EToolNeedle, EToolHammer, EToolBellJar, EToolHourglass, EToolCount, EToolNone = -1 };
+enum TRelic { ERelicTackTin, ERelicPincushion, ERelicMoth, ERelicMincer, ERelicMatchbox, ERelicTooth1, ERelicTooth2, ERelicTooth3, ERelicCount };
+enum TKeepsake { EKeepPlumb, EKeepWishbone, EKeepLocket, EKeepCandle, EKeepSalt, EKeepFork, EKeepBlindfold, EKeepThimble, EKeepCount, EKeepNone = -1 };
+enum TDifficulty { EApprentice, EJourneyman, EMaster };
+enum TWarden { EWardenNone, EWardenLodger, EWardenNurse, EWardenTide, EWardenLikeness };
+enum TMode { EModeCommission, EModeGallery, EModeWell, EModeDaily };
+
+// Rooms, in the order POV-Ray rendered them
+enum TRoom { ERoomGreen, ERoomNursery, ERoomWater, ERoomPlaster, ERoomGallery };
+
+enum TCue { ECueTitle, ECueGreen, ECueNursery, ECueWater, ECuePlaster, ECueWell, ECueGallery, ECueWarden, ECueLikeness, ECueCount };
+
+enum TSfx
+	{
+	ESfxPluck,			// tuned: played at the current chord
+	ESfxSet,
+	ESfxPick,
+	ESfxTurn,
+	ESfxBad,
+	ESfxDrop,
+	ESfxHammer,
+	ESfxNeedle,
+	ESfxGlass,
+	ESfxHourglass,
+	ESfxSwirl,
+	ESfxVein,
+	ESfxRelic,
+	ESfxComplete,
+	ESfxOverflow,
+	ESfxClick,
+	ESfxPaper,
+	ESfxWardenWarn,
+	ESfxWardenHit,
+	ESfxBreath,
+	ESfxKnock,
+	ESfxWhisper,
+	ESfxShot,
+	ESfxBurst,
+	ESfxLaunch,
+	ESfxRing,
+	ESfxGrab,
+	ESfxPower,
+	ESfxZap,
+	ESfxInhale,
+	ESfxScream,
+	ESfxMurmur0,		// twelve things said behind the paper
+	ESfxClose0 = ESfxMurmur0 + 12,	// four said against the ear
+	ESfxCount = ESfxClose0 + 4
+	};
+
+struct TRgba
+	{
+	TUint8 iR, iG, iB, iA;
+	inline TRgba() : iR(255), iG(255), iB(255), iA(255) {}
+	inline TRgba(TInt aR, TInt aG, TInt aB, TInt aA = 255) : iR(TUint8(Clamp(aR, 0, 255))), iG(TUint8(Clamp(aG, 0, 255))), iB(TUint8(Clamp(aB, 0, 255))), iA(TUint8(Clamp(aA, 0, 255))) {}
+	inline TRgba Alpha(TReal32 aK) const { return TRgba(iR, iG, iB, TInt(iA * Clamp(aK, 0.f, 1.f))); }
+	inline TRgba Mix(const TRgba& aTo, TReal32 aK) const
+		{ return TRgba(TInt(iR + (aTo.iR - iR) * aK), TInt(iG + (aTo.iG - iG) * aK), TInt(iB + (aTo.iB - iB) * aK), TInt(iA + (aTo.iA - iA) * aK)); }
+	};
+
+// Colours of the house
+#define KRgbBone TRgba(226, 218, 194)
+#define KRgbBoneDim TRgba(158, 156, 134)
+#define KRgbVerdigris TRgba(108, 190, 142)
+#define KRgbArsenic TRgba(150, 196, 108)
+#define KRgbEmber TRgba(236, 128, 58)
+#define KRgbInk TRgba(24, 20, 16)
+#define KRgbBlack TRgba(0, 0, 0)
+
+struct TPanelDef
+	{
+	const char* iName;
+	const char* iLost;		// what the ledger calls it once it has been taken from you
+	TInt iWall;
+	TInt iLattice;
+	TInt iSectors;
+	TInt iRings;
+	const short* iCells;
+	TInt iCount;
+	const short* iThen;
+	TInt iThenCount;
+	TInt iKind;				// 0 panel, 1 well
+	TInt iWarden;
+	TInt iRelics;
+	const char* iBefore;
+	const char* iAfter;
+	const char* iThenNote;
+	};
+typedef TPanelDef PanelDef;	// name used by the Lisp emitter
+
+// Everything a board needs to know before play.
+struct TLevel
+	{
+	// everything to zero, but a descriptor must keep its own header
+	inline void Reset()
+		{
+		Mem::FillZ(this, sizeof(TLevel));
+		new (&iName) TBuf<64>;
+		}
+	TMode iMode;
+	TInt iIndex;			// campaign panel, or gallery depth
+	TInt iRoom;
+	TInt iLattice;
+	TInt iSectors;
+	TInt iCount;
+	TInt16 iCells[KMaxPanelCells * 3];
+	TInt iThenCount;
+	TInt16 iThen[KMaxPanelCells * 3];
+	TReal32 iInterval;
+	TReal32 iMercy;
+	TReal32 iSwirl;
+	TReal32 iWeights[KShapeCount];
+	TInt iWarden;
+	TInt iRelics;
+	TReal32 iTension;
+	TReal32 iPredTime;
+	TInt iKind;
+	TReal32 iDreadFloor;
+	TBool iScares;			// the Previous Inlayer may come
+	TBool iIsWell;
+	TInt iWellLanes;
+	TInt iWellGoal;
+	TInt iWellShape;
+	TBuf<64> iName;
+	};
+
+struct TResult
+	{
+	TBool iWon;
+	TInt iScore;
+	TInt iBonus;
+	TInt iBestChain;
+	TInt iVeins;
+	TReal32 iSeconds;
+	TReal32 iPeak;
+	TInt iOnBeat;
+	TInt iPlaced;
+	TInt iWicks;
+	TInt iEnding;			// 0 none, 1 set, 2 dropped, 3 it finished itself
+	};
+
+#endif	// __INLAY_HRH__
+
+// End of File

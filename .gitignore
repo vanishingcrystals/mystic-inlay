@@ -1,0 +1,8 @@
+build/
+ost/
+game/mystic*
+game/*.exe
+**/bin/
+**/obj/
+__pycache__/
+*.o

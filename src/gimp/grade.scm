@@ -1,0 +1,15 @@
+; MYSTIC INLAY -- GIMP Script-Fu: the entity's frames are pushed toward flash photography, more with each frame; the icon is cut from the logo stone
+(define (grade in out k)
+  (let* ((img (car (gimp-file-load RUN-NONINTERACTIVE in in))) (lay (car (gimp-image-flatten img))) (w (car (gimp-image-width img))) (h (car (gimp-image-height img))))
+    (gimp-drawable-levels lay HISTOGRAM-VALUE 0.015 (- 0.92 (* 0.05 k)) TRUE (+ 1.18 (* 0.07 k)) 0 1 TRUE)
+    (gimp-drawable-hue-saturation lay HUE-RANGE-ALL 0 0 (- -18 (* 6 k)) 0)
+    (plug-in-unsharp-mask RUN-NONINTERACTIVE img lay (+ 2.0 (* 0.6 k)) (+ 0.6 (* 0.18 k)) 2)
+    ; a zoom blur laid over in lighten mode: the lunge
+    (let* ((c (car (gimp-layer-copy lay FALSE)))) (gimp-image-insert-layer img c 0 -1)
+      (plug-in-mblur RUN-NONINTERACTIVE img c 2 (+ 6 (* 7 k)) 0 (/ w 2) (* h 0.55)) (gimp-layer-set-mode c LAYER-MODE-LIGHTEN-ONLY) (gimp-layer-set-opacity c (+ 28 (* 7 k))))
+    (let ((f (car (gimp-image-flatten img)))) (plug-in-hsv-noise RUN-NONINTERACTIVE img f 2 0 8 (+ 10 (* 5 k)))
+      (file-png-save-defaults RUN-NONINTERACTIVE img f out out)) (gimp-image-delete img)))
+(define (icon in out)
+  (let* ((img (car (gimp-file-load RUN-NONINTERACTIVE in in))) (lay (car (gimp-image-get-active-layer img))))
+    (gimp-drawable-levels lay HISTOGRAM-VALUE 0.02 0.8 TRUE 1.2 0 1 TRUE) (plug-in-unsharp-mask RUN-NONINTERACTIVE img lay 3 0.8 0)
+    (file-png-save-defaults RUN-NONINTERACTIVE img lay out out) (gimp-image-delete img)))
